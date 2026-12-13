@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Application Shell & Viewport Layout
+   ========================================================================== */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--bg-primary);
+  padding: var(--shell-padding-top) var(--shell-padding-x) var(--shell-padding-bottom);
+}
+
+.app-shell__inner {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  max-width: var(--shell-max-width);
+  margin-inline: auto;
+}
+
+.app-shell__top {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.app-shell__main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.app-shell__center {
+  flex: 1 1 auto;
+  min-height: clamp(6rem, 24vh, 22rem);
+}
+
+.app-shell__bottom {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}

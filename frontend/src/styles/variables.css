@@ -1,0 +1,92 @@
+:root {
+  /* ==========================================================================
+     1. Core Brand Palette
+     ========================================================================== */
+  --color-midnight-navy: #101f35;
+  --color-deep-blue: #173f5f;
+  --color-compass-teal: #009d91;
+  --color-electric-cyan: #42bfcb;
+  --color-warm-amber: #f2b84b;
+  --color-cloud-white: #f5f7fa;
+  --color-pure-white: #ffffff;
+  --color-slate: #526174;
+
+  /* ==========================================================================
+     2. Semantic Tokens
+     ========================================================================== */
+  /* Backgrounds */
+  --bg-primary: var(--color-cloud-white);
+  --bg-secondary: #eaeff5;
+
+  /* Surfaces */
+  --surface-primary: var(--color-pure-white);
+  --surface-subtle: #f0f4f8;
+
+  /* Text */
+  --text-primary: var(--color-midnight-navy);
+  --text-secondary: var(--color-slate);
+  --text-inverse: var(--color-pure-white);
+
+  /* Interactive Actions */
+  --action-primary: var(--color-compass-teal);
+  --action-primary-hover: #00857a;
+  --action-primary-subtle: rgba(0, 157, 145, 0.09);
+  --action-secondary: var(--color-deep-blue);
+  --action-accent: var(--color-electric-cyan);
+
+  /* Borders */
+  --border-subtle: #e2e8f0;
+  --border-default: #d5dde7;
+  --border-accent: rgba(0, 157, 145, 0.45);
+  --border-focus: var(--color-compass-teal);
+
+  /* Status */
+  --status-success: #0d8a6a;
+  --status-warning: var(--color-warm-amber);
+  --status-error: #c53030;
+
+  /* ==========================================================================
+     3. Typography
+     ========================================================================== */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.0625rem;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+
+  /* ==========================================================================
+     4. Spacing & Layout Dimensions
+     ========================================================================== */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --shell-max-width: 1240px;
+  --composer-max-width: 840px;
+  --shell-padding-x: clamp(1rem, 3vw, 2rem);
+  --shell-padding-top: clamp(1rem, 2.2vw, 1.5rem);
+  --shell-padding-bottom: clamp(1.25rem, 3vw, 2.25rem);
+
+  /* ==========================================================================
+     5. Radii, Elevation & Focus
+     ========================================================================== */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-xl: 20px;
+  --radius-pill: 9999px;
+
+  --shadow-navbar: 0 2px 10px rgba(16, 31, 53, 0.04),
+    0 1px 3px rgba(16, 31, 53, 0.03);
+  --shadow-composer: 0 4px 18px rgba(16, 31, 53, 0.05),
+    0 1px 4px rgba(16, 31, 53, 0.03);
+  --focus-ring: 0 0 0 3px rgba(0, 157, 145, 0.14);
+}
