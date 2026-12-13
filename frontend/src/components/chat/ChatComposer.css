@@ -1,15 +1,35 @@
 .chat-composer {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   max-width: var(--composer-max-width);
   background-color: var(--surface-primary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-composer);
+  box-shadow:
+    0 10px 30px rgba(16, 31, 53, 0.07),
+    0 2px 6px rgba(16, 31, 53, 0.04);
   padding: var(--space-4) var(--space-5) var(--space-3);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.chat-composer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--action-primary) 0%,
+    var(--action-accent) 55%,
+    var(--action-secondary) 100%
+  );
+  opacity: 0.72;
 }
 
 .chat-composer:hover {
@@ -92,11 +112,15 @@
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 150ms ease;
+  box-shadow: 0 4px 12px rgba(0, 157, 145, 0.28);
+  transition: background-color 150ms ease, transform 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .chat-composer__send:hover {
   background-color: var(--action-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 157, 145, 0.34);
 }
 
 @media (max-width: 768px) {
