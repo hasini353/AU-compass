@@ -1,73 +1,86 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   History,
   MessageSquare,
   PanelLeftClose,
+  PanelLeftOpen,
   SquarePen,
+  X,
 } from 'lucide-react';
+import type { Conversation, ConversationGroup } from '../../types/conversation';
 import './Sidebar.css';
 
-interface ChatHistoryItem {
-  id: string;
-  title: string;
-  timeframe: string;
-}
-
-const PREVIOUS_CHATS: readonly ChatHistoryItem[] = [
-  {
-    id: 'chat-1',
-    title: 'Savings Account Minimum Balance',
-    timeframe: 'Today',
-  },
-  {
-    id: 'chat-2',
-    title: 'AU Zenith+ Credit Card Charges',
-    timeframe: 'Today',
-  },
-  {
-    id: 'chat-3',
-    title: 'Home Loan Eligibility & Rates',
-    timeframe: 'Yesterday',
-  },
-  {
-    id: 'chat-4',
-    title: 'FD Premature Withdrawal Rules',
-    timeframe: 'Previous 7 days',
-  },
-  {
-    id: 'chat-5',
-    title: 'NEFT & RTGS Transaction Limits',
-    timeframe: 'Previous 7 days',
-  },
+const CONVERSATION_GROUPS: readonly ConversationGroup[] = [
+  'Today',
+  'Yesterday',
+  'Previous 7 days',
+  'Older',
 ];
 
 export interface SidebarProps {
-  desktopOpen: boolean;
+  conversations: Conversation[];
+  activeConversationId: string | null;
+  samplesHidden: boolean;
+  desktopCollapsed: boolean;
   mobileOpen: boolean;
-  onCloseDesktop: () => void;
+  onToggleDesktop: () => void;
   onCloseMobile: () => void;
+  onSelectConversation: (conversationId: string) => void;
+  onNewChat: () => void;
+  onClearSamples: () => void;
+  onRestoreSamples: () => void;
 }
 
 export function Sidebar({
-  desktopOpen,
+  conversations,
+  activeConversationId,
+  samplesHidden,
+  desktopCollapsed,
   mobileOpen,
-  onCloseDesktop,
+  onToggleDesktop,
   onCloseMobile,
+  onSelectConversation,
+  onNewChat,
+  onClearSamples,
+  onRestoreSamples,
 }: SidebarProps) {
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth <= 1024 : false,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 1024px)');
+    const updateMatch = () => setIsMobileViewport(mediaQuery.matches);
+    updateMatch();
+    mediaQuery.addEventListener('change', updateMatch);
+    return () => mediaQuery.removeEventListener('change', updateMatch);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        onCloseMobile();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen, onCloseMobile]);
+
+  const isCollapsedView = desktopCollapsed && !isMobileViewport;
+  const hasAnySamplesVisible = conversations.some((conv) => conv.isSample);
 
   const sidebarClasses = [
     'sidebar',
-    !desktopOpen ? 'sidebar--desktop-hidden' : '',
+    isCollapsedView ? 'sidebar--desktop-collapsed' : '',
     mobileOpen ? 'sidebar--mobile-open' : '',
   ]
     .filter(Boolean)
     .join(' ');
-
-  const handleClose = () => {
-    onCloseMobile();
-    onCloseDesktop();
-  };
 
   return (
     <>
@@ -79,85 +92,190 @@ export function Sidebar({
         onClick={onCloseMobile}
       />
 
-      <aside className={sidebarClasses} aria-label="Previous chat history">
+      <aside className={sidebarClasses} aria-label="Chat history sidebar">
         <div className="sidebar__header">
-          <span className="sidebar__heading">
-            <History
-              size={14}
-              strokeWidth={2}
-              className="sidebar__heading-icon"
-              aria-hidden="true"
-            />
-            <span>Chat History</span>
-          </span>
+          {!isCollapsedView ? (
+            <span className="sidebar__heading">
+              <History
+                size={15}
+                strokeWidth={2}
+                className="sidebar__heading-icon"
+                aria-hidden="true"
+              />
+              <span>Chat History</span>
+            </span>
+          ) : null}
 
-          <button
-            type="button"
-            className="sidebar__close-btn"
-            aria-label="Hide chat history"
-            title="Hide sidebar"
-            onClick={handleClose}
-          >
-            <PanelLeftClose size={17} strokeWidth={1.9} aria-hidden="true" />
-          </button>
+          {isMobileViewport ? (
+            <button
+              type="button"
+              className="sidebar__icon-btn"
+              aria-label="Close chat history drawer"
+              title="Close sidebar"
+              onClick={onCloseMobile}
+            >
+              <X size={18} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="sidebar__icon-btn"
+              aria-label={
+                isCollapsedView ? 'Expand sidebar' : 'Collapse sidebar'
+              }
+              aria-expanded={!isCollapsedView}
+              title={isCollapsedView ? 'Expand sidebar' : 'Collapse sidebar'}
+              onClick={onToggleDesktop}
+            >
+              {isCollapsedView ? (
+                <PanelLeftOpen size={18} strokeWidth={1.9} aria-hidden="true" />
+              ) : (
+                <PanelLeftClose size={18} strokeWidth={1.9} aria-hidden="true" />
+              )}
+            </button>
+          )}
         </div>
 
         <button
           type="button"
           className="sidebar__new-chat"
+          aria-label="Start a new chat"
+          title="New chat"
           onClick={() => {
-            setSelectedChatId(null);
+            onNewChat();
             onCloseMobile();
           }}
         >
           <SquarePen
-            size={16}
+            size={17}
             strokeWidth={2}
             className="sidebar__new-chat-icon"
             aria-hidden="true"
           />
-          <span>New chat</span>
+          {!isCollapsedView ? <span>New chat</span> : null}
         </button>
 
-        <div className="sidebar__section">
-          <span className="sidebar__section-label">Recent</span>
-          <ul className="sidebar__list">
-            {PREVIOUS_CHATS.map((chat) => {
-              const isActive = chat.id === selectedChatId;
-              return (
-                <li key={chat.id}>
-                  <button
-                    type="button"
-                    className={`sidebar__item${
-                      isActive ? ' sidebar__item--active' : ''
-                    }`}
-                    onClick={() => {
-                      setSelectedChatId(chat.id);
-                      onCloseMobile();
-                    }}
-                  >
-                    <MessageSquare
-                      size={15}
-                      strokeWidth={1.85}
-                      className="sidebar__item-icon"
-                      aria-hidden="true"
-                    />
-                    <span className="sidebar__item-text">
-                      <span className="sidebar__item-title">{chat.title}</span>
-                      <span className="sidebar__item-meta">
-                        {chat.timeframe}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        {!isCollapsedView ? (
+          <div className="sidebar__section">
+            <div className="sidebar__section-top">
+              <span className="sidebar__sample-tag">
+                {samplesHidden ? 'Session Chats' : 'Conversations'}
+              </span>
+              {hasAnySamplesVisible ? (
+                <button
+                  type="button"
+                  className="sidebar__clear-btn"
+                  title="Hide sample entries"
+                  onClick={onClearSamples}
+                >
+                  Clear samples
+                </button>
+              ) : samplesHidden ? (
+                <button
+                  type="button"
+                  className="sidebar__clear-btn"
+                  title="Restore sample entries"
+                  onClick={onRestoreSamples}
+                >
+                  Restore samples
+                </button>
+              ) : null}
+            </div>
 
-        <div className="sidebar__footer">
+            {conversations.length > 0 ? (
+              <div
+                className="sidebar__scroll"
+                tabIndex={0}
+                role="region"
+                aria-label="Conversation history list"
+              >
+                {CONVERSATION_GROUPS.map((groupName) => {
+                  const groupItems = conversations.filter(
+                    (item) => item.group === groupName,
+                  );
+                  if (groupItems.length === 0) {
+                    return null;
+                  }
+
+                  return (
+                    <div key={groupName} className="sidebar__group">
+                      <span className="sidebar__group-label">{groupName}</span>
+                      <ul className="sidebar__list">
+                        {groupItems.map((chat) => {
+                          const isActive = chat.id === activeConversationId;
+                          return (
+                            <li key={chat.id}>
+                              <button
+                                type="button"
+                                className={`sidebar__item${
+                                  isActive ? ' sidebar__item--active' : ''
+                                }`}
+                                aria-current={isActive ? 'true' : undefined}
+                                title={chat.title}
+                                onClick={() => {
+                                  onSelectConversation(chat.id);
+                                  onCloseMobile();
+                                }}
+                              >
+                                <MessageSquare
+                                  size={15}
+                                  strokeWidth={1.85}
+                                  className="sidebar__item-icon"
+                                  aria-hidden="true"
+                                />
+                                <span className="sidebar__item-text">
+                                  <span className="sidebar__item-title">
+                                    {chat.title}
+                                  </span>
+                                  <span className="sidebar__item-meta">
+                                    {chat.timestamp}
+                                  </span>
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="sidebar__empty" role="status">
+                <span className="sidebar__empty-title">
+                  No saved conversations
+                </span>
+                <p className="sidebar__empty-copy">
+                  Ask a question below to start a session conversation, or
+                  restore the development samples.
+                </p>
+                <button
+                  type="button"
+                  className="sidebar__restore-btn"
+                  onClick={onRestoreSamples}
+                >
+                  Show sample entries
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="sidebar__collapsed-rail">
+            <button
+              type="button"
+              className="sidebar__icon-btn"
+              aria-label="Expand chat history list"
+              title="View recent chats"
+              onClick={onToggleDesktop}
+            >
+              <History size={18} strokeWidth={1.9} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
+        <div className="sidebar__footer" title="AU Small Finance Bank">
           <span className="sidebar__status-dot" aria-hidden="true" />
-          <span>AU Small Finance Bank</span>
+          {!isCollapsedView ? <span>AU Small Finance Bank</span> : null}
         </div>
       </aside>
     </>

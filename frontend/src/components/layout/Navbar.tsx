@@ -23,33 +23,32 @@ const LANGUAGE_OPTIONS: readonly LanguageOption[] = [
 ];
 
 export interface NavbarProps {
-  desktopSidebarOpen: boolean;
-  onOpenSidebar: () => void;
+  onOpenMobileSidebar: () => void;
 }
 
-export function Navbar({ desktopSidebarOpen, onOpenSidebar }: NavbarProps) {
+export function Navbar({ onOpenMobileSidebar }: NavbarProps) {
   const [selectedLang, setSelectedLang] =
     useState<LanguageOption['code']>('EN');
-  const [menuOpen, setMenuOpen] = useState<boolean>(false);
-  const switcherRef = useRef<HTMLDivElement>(null);
+  const [langOpen, setLangOpen] = useState<boolean>(false);
+  const utilitiesRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!menuOpen) {
+    if (!langOpen) {
       return;
     }
 
     const handlePointerDown = (event: MouseEvent) => {
       if (
-        switcherRef.current &&
-        !switcherRef.current.contains(event.target as Node)
+        utilitiesRef.current &&
+        !utilitiesRef.current.contains(event.target as Node)
       ) {
-        setMenuOpen(false);
+        setLangOpen(false);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
+        setLangOpen(false);
       }
     };
 
@@ -59,21 +58,19 @@ export function Navbar({ desktopSidebarOpen, onOpenSidebar }: NavbarProps) {
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [menuOpen]);
+  }, [langOpen]);
 
   return (
     <header className="navbar" aria-label="AU Compass header">
       <div className="navbar__left">
         <button
           type="button"
-          className={`navbar__sidebar-toggle${
-            !desktopSidebarOpen ? ' navbar__sidebar-toggle--desktop-visible' : ''
-          }`}
+          className="navbar__sidebar-toggle"
           aria-label="Open chat history"
-          title="Show chat history"
-          onClick={onOpenSidebar}
+          title="Open chat history"
+          onClick={onOpenMobileSidebar}
         >
-          <PanelLeftOpen size={17} strokeWidth={1.9} aria-hidden="true" />
+          <PanelLeftOpen size={18} strokeWidth={1.9} aria-hidden="true" />
         </button>
 
         <div className="navbar__brand">
@@ -91,20 +88,21 @@ export function Navbar({ desktopSidebarOpen, onOpenSidebar }: NavbarProps) {
         </div>
       </div>
 
-      <div className="navbar__utilities">
-        <div className="lang-switcher" ref={switcherRef}>
+      <div className="navbar__utilities" ref={utilitiesRef}>
+        <div className="navbar__popover-wrap">
           <button
             type="button"
             className={`lang-switcher__trigger${
-              menuOpen ? ' lang-switcher__trigger--open' : ''
+              langOpen ? ' lang-switcher__trigger--open' : ''
             }`}
             aria-haspopup="listbox"
-            aria-expanded={menuOpen}
-            aria-label="Select language"
-            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-expanded={langOpen}
+            aria-label={`Select language (current: ${selectedLang})`}
+            title="Switch language"
+            onClick={() => setLangOpen((prev) => !prev)}
           >
             <Languages
-              size={15}
+              size={16}
               strokeWidth={2}
               className="lang-switcher__icon"
               aria-hidden="true"
@@ -119,8 +117,8 @@ export function Navbar({ desktopSidebarOpen, onOpenSidebar }: NavbarProps) {
           </button>
 
           <div
-            className={`lang-switcher__menu${
-              menuOpen ? ' lang-switcher__menu--open' : ''
+            className={`navbar__popover lang-switcher__menu${
+              langOpen ? ' navbar__popover--open' : ''
             }`}
             role="listbox"
             aria-label="Language options"
@@ -138,7 +136,7 @@ export function Navbar({ desktopSidebarOpen, onOpenSidebar }: NavbarProps) {
                   }`}
                   onClick={() => {
                     setSelectedLang(option.code);
-                    setMenuOpen(false);
+                    setLangOpen(false);
                   }}
                 >
                   <span className="lang-switcher__option-main">
@@ -161,20 +159,22 @@ export function Navbar({ desktopSidebarOpen, onOpenSidebar }: NavbarProps) {
 
         <button
           type="button"
-          className="navbar__icon-btn"
+          className="navbar__icon-btn navbar__icon-btn--disabled"
           aria-label="Help"
-          title="Help"
+          aria-disabled="true"
+          disabled
         >
-          <HelpCircle size={17} strokeWidth={1.9} aria-hidden="true" />
+          <HelpCircle size={18} strokeWidth={1.9} aria-hidden="true" />
         </button>
 
-        <div
+        <button
+          type="button"
           className="navbar__profile"
-          aria-label="User profile placeholder"
-          title="Profile"
+          aria-label="Customer profile"
+          title="Profile (coming soon)"
         >
-          <User size={15} strokeWidth={2} aria-hidden="true" />
-        </div>
+          <User size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
       </div>
     </header>
   );
